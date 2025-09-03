@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Distancia - Basico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 50px;
+            text-shadow: 0 6px 12px rgba(0,0,0,0.4);
+            background: linear-gradient(45deg, #ffffff, #d1fae5, #6ee7b7);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            letter-spacing: -1px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981, #6ee7b7, #10b981);
+            border-radius: 2px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; width: 100px; }
+            50% { opacity: 0.7; width: 120px; }
+        }
+
+        #airportForm {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.15),
+                0 0 0 1px rgba(16, 185, 129, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            min-width: 450px;
+            margin-bottom: 40px;
+            animation: slideUp 0.8s ease-out;
+            position: relative;
+            border: 2px solid rgba(16, 185, 129, 0.1);
+        }
+
+        #airportForm::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #10b981, #059669, #34d399, #6ee7b7);
+            border-radius: 27px;
+            z-index: -1;
+            opacity: 0.3;
+            animation: borderGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes borderGlow {
+            0% { opacity: 0.2; }
+            100% { opacity: 0.4; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        label {
+            display: block;
+            color: #065f46;
+            font-weight: 700;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        label::before {
+            content: '✈️';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 1rem;
+            animation: plane 2s infinite ease-in-out;
+        }
+
+        @keyframes plane {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            50% { transform: translateX(5px) rotate(5deg); }
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px 25px;
+            border: 3px solid #d1fae5;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(145deg, #f0fdf4, #ecfdf5);
+            color: #065f46;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+            position: relative;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 
+                0 0 0 4px rgba(16, 185, 129, 0.2),
+                0 8px 25px rgba(16, 185, 129, 0.15);
+            background: linear-gradient(145deg, #ffffff, #f0fdf4);
+            transform: scale(1.03) translateY(-2px);
+        }
+
+        input[type="text"]::placeholder {
+            color: #6ee7b7;
+            font-weight: 600;
+            font-style: normal;
+        }
+
+        br {
+            line-height: 2;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #059669, #10b981, #34d399);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 10px 25px rgba(5, 150, 105, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 20px 40px rgba(5, 150, 105, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, #047857, #059669, #10b981);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(-1px);
+        }
+
+        button[type="submit"]::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        button[type="submit"]:hover::before {
+            left: 100%;
+        }
+
+        #resultados {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 
+                0 25px 50px rgba(0,0,0,0.15),
+                0 0 0 2px rgba(16, 185, 129, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            min-width: 450px;
+            animation: fadeIn 0.6s ease-out;
+            position: relative;
+            border: 2px solid rgba(52, 211, 153, 0.2);
+        }
+
+        #resultados::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #10b981, #34d399, #6ee7b7, #a7f3d0);
+            border-radius: 27px;
+            z-index: -1;
+            opacity: 0.4;
+            animation: resultGlow 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes resultGlow {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.5; }
+        }
+
+        #resultados h2 {
+            color: #064e3b;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 800;
+            background: linear-gradient(135deg, #059669, #10b981, #34d399);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            letter-spacing: -0.5px;
+        }
+
+        #resultados h2::after {
+            content: '🌍';
+            position: absolute;
+            right: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: translateY(-50%) rotate(0deg); }
+            100% { transform: translateY(-50%) rotate(360deg); }
+        }
+
+        .result-card {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .airport-info {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(167, 243, 208, 0.12));
+            border-radius: 18px;
+            padding: 25px;
+            border: 2px solid rgba(16, 185, 129, 0.15);
+            position: relative;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .airport-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(180deg, #10b981, #34d399);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .airport-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(16, 185, 129, 0.15);
+        }
+
+        .airport-label {
+            color: #064e3b;
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .airport-label::before {
+            content: '✈️';
+            font-size: 1.2rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .airport-value {
+            color: #059669;
+            font-weight: 600;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            padding-left: 15px;
+        }
+
+        .distance-card {
+            background: linear-gradient(135deg, #064e3b, #059669);
+            color: white;
+            border-radius: 18px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .distance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .distance-label {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .distance-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #6ee7b7;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+
+        .distance-unit {
+            font-size: 1.2rem;
+            margin-left: 8px;
+            color: #a7f3d0;
+            font-weight: 600;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #resultados h2 {
+            color: #064e3b;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 800;
+            background: linear-gradient(135deg, #059669, #10b981, #34d399);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            letter-spacing: -0.5px;
+        }
+
+        #resultados h2::after {
+            content: '🌍';
+            position: absolute;
+            right: -40px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: translateY(-50%) rotate(0deg); }
+            100% { transform: translateY(-50%) rotate(360deg); }
+        }
+
+        #resultados p {
+            margin-bottom: 18px;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #065f46;
+            padding: 18px 25px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(52, 211, 153, 0.05));
+            border-left: 6px solid #10b981;
+            border-right: 2px solid rgba(16, 185, 129, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #resultados p::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #34d399, #10b981);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            0% { height: 0%; }
+            100% { height: 100%; }
+        }
+
+        #resultados p:hover {
+            transform: translateX(8px);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(52, 211, 153, 0.08));
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.1);
+        }
+
+        #resultados strong {
+            color: #064e3b;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        #resultados span {
+            color: #059669;
+            font-weight: 700;
+            margin-left: 10px;
+            padding: 4px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 8px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        #error {
+            background: linear-gradient(135deg, #dc2626, #ef4444, #f87171);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 18px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: center;
+            box-shadow: 
+                0 15px 35px rgba(220, 38, 38, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            min-width: 450px;
+            animation: shake 0.6s ease-out;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        #error::before {
+            content: '⚠️';
+            position: absolute;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            animation: warning 1s infinite ease-in-out alternate;
+        }
+
+        @keyframes warning {
+            0% { transform: translateY(-50%) scale(1); }
+            100% { transform: translateY(-50%) scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Efecto de partículas en el fondo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 2px, transparent 2px),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 1px, transparent 1px),
+                radial-gradient(circle at 40% 80%, rgba(255,255,255,0.1) 1.5px, transparent 1.5px);
+            background-size: 100px 100px, 80px 80px, 120px 120px;
+            pointer-events: none;
+            z-index: -1;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-20px, -20px); }
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 30px;
+            }
+            
+            #airportForm, #resultados, #error {
+                min-width: auto;
+                width: 100%;
+                padding: 25px;
+            }
+        }
+
+        /* Efectos hover para inputs */
+        input[type="text"]:hover {
+            border-color: #cbd5e0;
+            background: white;
+        }
+
+        /* Animación de carga para el botón */
+        button[type="submit"].loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        button[type="submit"].loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>Calculadora de distancia entre Aeropuertos</h1>
+
+<!-- Formulario para ingresar datos -->
+    <form id ="airportForm">
+        {% csrf_token %}
+        <label for ="aeropuerto_origen ">Aeropuerto_Origen</label>
+        <input
+            type="text"
+            id="aeropuerto_origen"
+            name="aeropuerto_origen"
+            placeholder="BOG"
+            maxlength="3"
+            required
+        >
+        <br><br>
+        <label for ="aeropuerto_destino">Aeropuerto Destino</label>
+        <input 
+            type="text"
+            id="aeropuerto_destino"
+            name="aeropuerto_destino"
+            placeholder="MEX"
+            maxlength="3"
+            required
+        >
+        <br><br>
+        <button type ="submit">Calcular Distancia</button>
+    </form>
+    <!--AREA DE RESULTADOS-->
+    <div id ="resultados" style="display:none;">
+        <h2>Resultados</h2>
+        <div class="result-card">
+            <div class="airport-info">
+                <div class="airport-label">Aeropuerto de Origen</div>
+                <div class="airport-value" id="origen"></div>
+            </div>
+            
+            <div class="airport-info">
+                <div class="airport-label">Aeropuerto de Destino</div>
+                <div class="airport-value" id="destino"></div>
+            </div>
+            
+            <div class="distance-card">
+                <div class="distance-label">Distancia Total</div>
+                <div class="distance-value">
+                    <span id="distancia"></span><span class="distance-unit">km</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--area de errores-->
+    <div id ="error" style ="display : none; color:red;"></div>
+
+    <script>
+        //javascript esencial
+        document.getElementById('airportForm').addEventListener('submit', function(e){
+            e.preventDefault();
+             //Limpiar resultados anteriores 
+            document.getElementById('resultados').style.display='none';
+            document.getElementById('error').style.display='none';
+
+            // Agregar efecto de carga al botón
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.classList.add('loading');
+            submitBtn.textContent = 'Calculando...';
+
+            //capturar datos del  Formulario
+            const formData = new FormData(this);
+
+            //enviar peticiones AJAX
+            fetch('/calculate/',{
+                method:'POST',
+                body:formData,
+                headers:{
+                    'X-CSRFToken': formData.get('csrfmiddlewaretoken')
+                }
+            })
+            .then(response=> response.json())
+            .then(data=>{
+                // Remover efecto de carga
+                submitBtn.classList.remove('loading');
+                submitBtn.textContent = 'Calcular Distancia';
+
+                if (data.success){
+                    //Mostrar resultados exitosos
+                    document.getElementById('origen').textContent=
+                        data.aeropuerto_origen.codigo + ' - ' + data.aeropuerto_origen.ciudad +' - ' + data.aeropuerto_origen.nombre + ' - ' + data.aeropuerto_origen.pais;
+
+                    document.getElementById('destino').textContent=
+                        data.aeropuerto_destino.codigo +  ' - ' + data.aeropuerto_destino.ciudad+ ' - ' + data.aeropuerto_destino.nombre + ' - ' + data.aeropuerto_destino.pais;
+
+                    document.getElementById('distancia').textContent =data.distancia_km;
+                    document.getElementById('resultados').style.display='block';
+                }else{
+                    //mostrar errores
+                    document.getElementById('error').textContent = data.error;
+                    document.getElementById('error').style.display='block';
+                }
+            })
+            .catch(error=>{
+                // Remover efecto de carga en caso de error
+                submitBtn.classList.remove('loading');
+                submitBtn.textContent = 'Calcular Distancia';
+
+                //error de conexion
+                document.getElementById('error').textContent='Error de Conexion';
+                document.getElementById('error').style.display='block';
+            });
+        });
+    </script>
+</body>
+</html>
